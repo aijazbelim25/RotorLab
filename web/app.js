@@ -229,7 +229,7 @@
         fill.setAttribute('y', '0');
         fill.setAttribute('width', String(width));
         fill.setAttribute('height', '4');
-        fill.setAttribute('fill', v >= 0 ? '#c48d51' : '#7ca99a');
+        fill.setAttribute('fill', v >= 0 ? '#E5A952' : '#2EE59D');
         const zero = document.createElementNS(
           'http://www.w3.org/2000/svg',
           'line',
@@ -239,7 +239,7 @@
           x2: 100,
           y1: 0,
           y2: 4,
-          stroke: '#56606a',
+          stroke: '#3F3F46',
           'stroke-width': 1,
         }))
           zero.setAttribute(key, String(value));
@@ -510,13 +510,13 @@
         id: 'features',
         label: '7 features',
         value: bench.metrics.balancedAccuracy,
-        color: '#f5b871',
+        color: '#E5A952',
       },
       {
         id: 'rms',
         label: 'RMS only',
         value: bench.baseline.balancedAccuracy,
-        color: '#93b6a7',
+        color: '#2EE59D',
       },
     ].forEach((row, index) => {
       const y = 29 + index * 39;

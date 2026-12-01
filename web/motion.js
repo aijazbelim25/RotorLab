@@ -70,7 +70,7 @@ globalThis.RotorMotion = (() => {
         apply();
         group.setAttribute('data-motion-ready', '');
       } else if (positions.get(group) !== signature) {
-        animate(indicator, { ...target, duration: 440 }, apply);
+        animate(indicator, { ...target, duration: 200, ease: 'outCubic' }, apply);
       }
       positions.set(group, signature);
     });

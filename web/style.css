@@ -1,22 +1,22 @@
 html,
 body {
-  background: #0b0e11;
-  color: #e6e9ed;
+  background: #0A0A0B;
+  color: #F2F0EC;
 }
 :root {
   color-scheme: dark;
-  --bg: #0b0e11;
-  --surface: #11161b;
-  --raised: #171d24;
-  --ink: #e6e9ed;
-  --sub: #a8b3bf;
-  --muted: #8c98a5;
-  --rule: #29313a;
-  --soft-rule: #20272f;
-  --accent: #f5b871;
-  --accent-dim: #382c21;
-  --reference: #7ca99a;
-  --positive: #b4c8be;
+  --bg: #0A0A0B;
+  --surface: #111113;
+  --raised: #18181B;
+  --ink: #F2F0EC;
+  --sub: #A19E97;
+  --muted: #71717A;
+  --rule: #27272A;
+  --soft-rule: #1E1E21;
+  --accent: #E5A952;
+  --accent-dim: #2B2114;
+  --reference: #2EE59D;
+  --positive: #2EE59D;
   --mono: 'IBM Plex Mono', Consolas, monospace;
   --sans: 'Manrope', 'Segoe UI', sans-serif;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -34,8 +34,17 @@ body {
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
 ::selection {
-  background: #f5b87138;
+  background: #E5A95238;
   color: #fff;
 }
 button,
@@ -120,7 +129,7 @@ svg {
   width: var(--rail);
   z-index: 30;
   border-right: 1px solid var(--soft-rule);
-  background: #0e1216;
+  background: #0D0D0F;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -182,7 +191,7 @@ svg {
   left: 56px;
   top: 9px;
   background: #232b34;
-  border: 1px solid #39424d;
+  border: 1px solid #323236;
   padding: 6px 10px;
   border-radius: 6px;
   color: var(--ink);
@@ -324,9 +333,9 @@ h1 {
   gap: 10px;
   min-height: 44px;
   padding: 0 17px;
-  border: 1px solid #39424d;
+  border: 1px solid #323236;
   border-radius: 7px;
-  background: #151b21;
+  background: #141416;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: -0.015em;
@@ -337,20 +346,20 @@ h1 {
     transform 0.15s;
 }
 .button:hover {
-  border-color: #65717e;
-  background: #1c242d;
+  border-color: #52525B;
+  background: #1F1F23;
 }
 .button:active {
-  transform: scale(0.98);
+  transform: translateY(1px) scale(0.985);
 }
 .button.primary {
-  color: #231b13;
+  color: #120E09;
   background: var(--accent);
   border-color: var(--accent);
 }
 .button.primary:hover {
-  background: #ffd19b;
-  border-color: #ffd19b;
+  background: #F0BE73;
+  border-color: #F0BE73;
 }
 .roll-label {
   height: 1.6em;
@@ -402,9 +411,9 @@ h1 {
   margin-bottom: 6px;
 }
 select {
-  border: 1px solid #39434e;
+  border: 1px solid #323236;
   border-radius: 6px;
-  background-color: #171e25;
+  background-color: #18181B;
   padding: 9px 32px 9px 11px;
   min-height: 44px;
   cursor: pointer;
@@ -432,7 +441,7 @@ legend {
   position: relative;
   display: inline-flex;
   padding: 4px;
-  background: #0b0f13;
+  background: #0D0D0F;
   border: 1px solid var(--soft-rule);
   border-radius: 7px;
   gap: 3px;
@@ -494,7 +503,7 @@ legend {
 }
 .rail-nav .segment-indicator {
   background: #25251f;
-  border: 1px solid #f5b87129;
+  border: 1px solid #E5A95229;
   border-radius: 8px;
 }
 .origin {
@@ -528,9 +537,9 @@ legend {
 .scope {
   position: relative;
   overflow: hidden;
-  border: 1px solid #343d47;
+  border: 1px solid #27272A;
   border-radius: 12px;
-  background: radial-gradient(ellipse at 50% 0%, #f5b8710b, transparent 60%), #10151b;
+  background: radial-gradient(ellipse at 50% 0%, #E5A9520b, transparent 60%), #111113;
   box-shadow:
     0 6px 24px #00000012,
     inset 0 1px #ffffff05;
@@ -633,8 +642,8 @@ legend {
   min-width: 156px;
   max-width: 240px;
   padding: 12px 15px;
-  background: #202832f2;
-  border: 1px solid #53606c;
+  background: #141416f2;
+  border: 1px solid #3F3F46;
   border-radius: 7px;
   box-shadow: 0 6px 20px #0004;
   pointer-events: none;
@@ -685,7 +694,7 @@ legend {
 @keyframes readout-pulse {
   0% {
     border-color: var(--accent);
-    box-shadow: 0 0 0 1px #f5b87144, 0 8px 28px #f5b87118;
+    box-shadow: 0 0 0 1px #E5A95244, 0 8px 28px #E5A95218;
   }
   100% {
     border-color: var(--rule);
@@ -714,7 +723,7 @@ legend {
   height: 29px;
   flex-shrink: 0;
   border-radius: 50%;
-  border: 1px solid #f5b87155;
+  border: 1px solid #E5A95255;
   color: var(--accent);
   font-size: 17px;
 }
@@ -732,7 +741,7 @@ legend {
   color: var(--sub);
 }
 .readout:has([data-label='baseline']) .decision-icon {
-  border-color: #7ca99a66;
+  border-color: #2EE59D66;
   color: var(--positive);
 }
 #explanation {
@@ -743,8 +752,8 @@ legend {
 #rms-call {
   margin-top: 12px;
   padding: 9px 10px;
-  background: #0c1115;
-  border: 1px solid #202830;
+  background: #0D0D0F;
+  border: 1px solid #27272A;
   border-radius: 5px;
   color: var(--positive);
   font: 10px/1.5 var(--mono);
@@ -756,8 +765,8 @@ legend {
   margin-bottom: 12px;
   padding: 5px 10px;
   border-radius: 999px;
-  background: #f5b87114;
-  border: 1px solid #f5b8714a;
+  background: #E5A95214;
+  border: 1px solid #E5A9524a;
   color: var(--accent);
   font: 10px/1.3 var(--mono);
   letter-spacing: 0.02em;
@@ -765,8 +774,8 @@ legend {
 .net-margin {
   margin-top: 6px;
   padding: 8px 10px;
-  background: #0c1115;
-  border: 1px solid #202830;
+  background: #0D0D0F;
+  border: 1px solid #27272A;
   border-radius: 5px;
   color: var(--sub);
   font: 10px/1.5 var(--mono);
@@ -787,7 +796,7 @@ legend {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 5px;
-  color: #c3cbd3;
+  color: #D4D1CA;
   font-size: 11px;
   margin-bottom: 11px;
 }
@@ -799,7 +808,7 @@ legend {
   position: relative;
   width: 100%;
   height: 4px;
-  background: #212a33;
+  background: #1E1E21;
   border-radius: 2px;
   overflow: hidden;
 }
@@ -808,18 +817,18 @@ legend {
   position: absolute;
   width: 1px;
   height: 100%;
-  background: #56606a;
+  background: #3F3F46;
   left: 50%;
 }
 .driver-fill {
   position: absolute;
   height: 100%;
-  background: #c48d51;
+  background: #E5A952;
   transform-origin: left;
   border-radius: 2px;
 }
 .driver-fill.negative {
-  background: #7ca99a;
+  background: #2EE59D;
   transform-origin: right;
 }
 .evidence-axis {
@@ -857,7 +866,7 @@ legend {
 }
 .textbutton:hover {
   background: var(--raised);
-  border-color: #6b7784;
+  border-color: #52525B;
 }
 .textbutton span {
   color: var(--accent);
@@ -1157,7 +1166,7 @@ table {
 }
 .ledger th {
   padding: 13px 18px;
-  background: #171e25;
+  background: #18181B;
   color: var(--sub);
   font: 9px var(--mono);
   white-space: nowrap;
@@ -1176,7 +1185,7 @@ table {
   transition: background 0.15s;
 }
 .ledger tbody tr:hover {
-  background: #171e25;
+  background: #18181B;
 }
 .ledger .error {
   color: var(--accent);
@@ -1279,7 +1288,7 @@ noscript {
     background 0.2s;
 }
 .command-launch:hover {
-  border-color: #6b7784;
+  border-color: #52525B;
   background: #1a222a;
 }
 .command-launch svg,

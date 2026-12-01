@@ -8,6 +8,47 @@ globalThis.RotorPlot = (function () {
       : Number(n.toPrecision(3)).toString();
   const states = new WeakMap();
   const bound = new WeakSet();
+  const morphs = new WeakMap();
+  const reducedMotion = () =>
+    typeof matchMedia === 'function' &&
+    matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+
+  function sampleEnvelope(seriesList, count, w, val, ypx) {
+    return seriesList.map(({ v, col, glow, lw }) => {
+      const pts = [];
+      if (count <= w) {
+        for (let i = 0; i < count; i++) {
+          pts.push([i, ypx(val(v, i))]);
+        }
+      } else {
+        for (let colIdx = 0; colIdx < w; colIdx++) {
+          const from = Math.floor((colIdx * count) / w),
+            to = Math.floor(((colIdx + 1) * count) / w);
+          let min = Infinity,
+            max = -Infinity,
+            l = from,
+            u = from;
+          for (let i = from; i < to; i++) {
+            const q = val(v, i);
+            if (q < min) {
+              min = q;
+              l = i;
+            }
+            if (q > max) {
+              max = q;
+              u = i;
+            }
+          }
+          const first = ypx(l < u ? min : max),
+            last = ypx(l < u ? max : min);
+          pts.push([colIdx, first, last]);
+        }
+      }
+      return { col, glow, lw, pts, dense: count > w };
+    });
+  }
+
   function draw(canvas, live, ref, mode, zoom) {
     const W = Math.round(canvas.clientWidth),
       H = Math.round(canvas.clientHeight);
@@ -16,8 +57,6 @@ globalThis.RotorPlot = (function () {
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     const c = canvas.getContext('2d');
-    c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    c.font = mono;
     const left = 44,
       right = 12,
       top = 23,
@@ -36,8 +75,22 @@ globalThis.RotorPlot = (function () {
         : live.samples.length;
     const endX = spec ? (count - 1) * a.binHz : ((count - 1) * 1000) / rate;
     const series = [
-      ...(ref ? [{ v: ref, col: '#7ca99a', lw: 1 }] : []),
-      { v: live, col: '#f5b871', lw: 1.35 },
+      ...(ref
+        ? [
+            {
+              v: ref,
+              col: '#2EE59D',
+              glow: 'rgba(46, 229, 157, 0.16)',
+              lw: 1.1,
+            },
+          ]
+        : []),
+      {
+        v: live,
+        col: '#E5A952',
+        glow: 'rgba(229, 169, 82, 0.22)',
+        lw: 1.5,
+      },
     ];
     const val = (v, i) =>
       spec
@@ -62,91 +115,148 @@ globalThis.RotorPlot = (function () {
       hi = lim;
     }
     const ypx = (v) => top + h - ((v - lo) / (hi - lo)) * h;
-    c.fillStyle = '#8898a8';
-    c.textAlign = 'left';
-    c.fillText(
-      spec ? 'PSD · dB re 1 (m/s²)²/Hz' : 'AC acceleration · m/s²',
-      0,
-      12,
-    );
-    const xMarks = W < 440 ? 4 : 6;
-    for (let i = 0; i <= xMarks; i++) {
-      const x = left + (w * i) / xMarks;
-      c.strokeStyle = '#26303a';
-      c.lineWidth = 1;
-      c.beginPath();
-      c.moveTo(x, top);
-      c.lineTo(x, top + h);
-      c.stroke();
-      c.fillStyle = '#8898a8';
-      c.textAlign = i === 0 ? 'left' : i === xMarks ? 'right' : 'center';
+    const targetSeries = sampleEnvelope(series, count, w, val, ypx);
+
+    const prevMorph = morphs.get(canvas);
+    if (prevMorph?.raf) cancelAnimationFrame(prevMorph.raf);
+
+    const renderFrame = (progress) => {
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      c.clearRect(0, 0, W, H);
+      c.font = mono;
+      c.fillStyle = '#A19E97';
+      c.textAlign = 'left';
       c.fillText(
-        compact((endX * i) / xMarks) +
-          (i === xMarks ? (spec ? ' Hz' : ' ms') : ''),
-        x,
-        H - 8,
+        spec ? 'PSD · dB re 1 (m/s²)²/Hz' : 'AC acceleration · m/s²',
+        0,
+        12,
       );
-    }
-    for (let i = 0; i <= 4; i++) {
-      const valY = lo + ((hi - lo) * i) / 4,
-        y = ypx(valY);
-      c.strokeStyle = !spec && i === 2 ? '#43505e' : '#26303a';
+      const xMarks = W < 440 ? 4 : 6;
+      for (let i = 0; i <= xMarks; i++) {
+        const x = left + (w * i) / xMarks;
+        c.strokeStyle = '#1E1E21';
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(x, top);
+        c.lineTo(x, top + h);
+        c.stroke();
+        // Subtle graticule tick mark at bottom axis
+        c.strokeStyle = '#3F3F46';
+        c.beginPath();
+        c.moveTo(x, top + h);
+        c.lineTo(x, top + h + 4);
+        c.stroke();
+        c.fillStyle = '#71717A';
+        c.textAlign = i === 0 ? 'left' : i === xMarks ? 'right' : 'center';
+        c.fillText(
+          compact((endX * i) / xMarks) +
+            (i === xMarks ? (spec ? ' Hz' : ' ms') : ''),
+          x,
+          H - 8,
+        );
+      }
+      for (let i = 0; i <= 4; i++) {
+        const valY = lo + ((hi - lo) * i) / 4,
+          y = ypx(valY);
+        c.strokeStyle = !spec && i === 2 ? '#3F3F46' : '#1E1E21';
+        c.beginPath();
+        c.moveTo(left, y);
+        c.lineTo(left + w, y);
+        c.stroke();
+        c.fillStyle = '#71717A';
+        c.textAlign = 'right';
+        c.fillText(compact(valY), left - 6, y + 3);
+      }
+      c.save();
       c.beginPath();
-      c.moveTo(left, y);
-      c.lineTo(left + w, y);
-      c.stroke();
-      c.fillStyle = '#8898a8';
-      c.textAlign = 'right';
-      c.fillText(compact(valY), left - 6, y + 3);
-    }
-    c.save();
-    c.beginPath();
-    c.rect(left, top, w, h);
-    c.clip();
-    for (const { v, col, lw } of series) {
-      c.strokeStyle = col;
-      c.lineWidth = lw;
-      c.beginPath();
-      let started = false;
-      if (count <= w) {
-        for (let i = 0; i < count; i++) {
-          const x = left + (i * w) / (count - 1),
-            y = ypx(val(v, i));
-          if (i) c.lineTo(x, y);
-          else c.moveTo(x, y);
-        }
-      } else
-        for (let col = 0; col < w; col++) {
-          const from = Math.floor((col * count) / w),
-            to = Math.floor(((col + 1) * count) / w);
-          let min = Infinity,
-            max = -Infinity,
-            l = from,
-            u = from;
-          for (let i = from; i < to; i++) {
-            const q = val(v, i);
-            if (q < min) {
-              min = q;
-              l = i;
+      c.rect(left, top, w, h);
+      c.clip();
+      const prevPrimary = prevMorph?.primary;
+      targetSeries.forEach((sObj, sIdx) => {
+        const isPrimary = sIdx === targetSeries.length - 1;
+        const useMorph =
+          isPrimary &&
+          progress < 1 &&
+          prevPrimary &&
+          prevPrimary.dense === sObj.dense &&
+          prevPrimary.pts.length === sObj.pts.length;
+        const tracePath = () => {
+          c.beginPath();
+          let started = false;
+          if (!sObj.dense) {
+            for (let i = 0; i < sObj.pts.length; i++) {
+              const x = left + (i * w) / (count - 1);
+              const ty = sObj.pts[i][1];
+              const y = useMorph
+                ? prevPrimary.pts[i][1] + (ty - prevPrimary.pts[i][1]) * progress
+                : ty;
+              if (i) c.lineTo(x, y);
+              else c.moveTo(x, y);
             }
-            if (q > max) {
-              max = q;
-              u = i;
+          } else {
+            for (let col = 0; col < sObj.pts.length; col++) {
+              const x = left + col;
+              const tFirst = sObj.pts[col][1];
+              const tLast = sObj.pts[col][2];
+              const first = useMorph
+                ? prevPrimary.pts[col][1] +
+                  (tFirst - prevPrimary.pts[col][1]) * progress
+                : tFirst;
+              const last = useMorph
+                ? prevPrimary.pts[col][2] +
+                  (tLast - prevPrimary.pts[col][2]) * progress
+                : tLast;
+              if (started) c.lineTo(x, first);
+              else {
+                c.moveTo(x, first);
+                started = true;
+              }
+              c.lineTo(x, last);
             }
           }
-          const x = left + col,
-            first = ypx(l < u ? min : max),
-            last = ypx(l < u ? max : min);
-          if (started) c.lineTo(x, first);
-          else {
-            c.moveTo(x, first);
-            started = true;
-          }
-          c.lineTo(x, last);
+        };
+        // Phosphor bloom pass
+        tracePath();
+        c.strokeStyle = sObj.glow;
+        c.lineWidth = sObj.lw * 3.4;
+        c.lineJoin = 'round';
+        c.stroke();
+        // Crisp core trace
+        tracePath();
+        c.strokeStyle = sObj.col;
+        c.lineWidth = sObj.lw;
+        c.stroke();
+      });
+      c.restore();
+    };
+
+    const primaryTarget = targetSeries[targetSeries.length - 1];
+    if (
+      reducedMotion() ||
+      !prevMorph?.primary ||
+      prevMorph.primary.dense !== primaryTarget.dense ||
+      prevMorph.primary.pts.length !== primaryTarget.pts.length
+    ) {
+      renderFrame(1);
+      morphs.set(canvas, { primary: primaryTarget, raf: 0 });
+    } else {
+      const start = performance.now();
+      const duration = 220;
+      const step = (now) => {
+        const t = Math.min(1, (now - start) / duration);
+        renderFrame(easeOut(t));
+        if (t < 1) {
+          const raf = requestAnimationFrame(step);
+          morphs.set(canvas, { primary: primaryTarget, raf });
+        } else {
+          morphs.set(canvas, { primary: primaryTarget, raf: 0 });
         }
-      c.stroke();
+      };
+      renderFrame(0);
+      const raf = requestAnimationFrame(step);
+      morphs.set(canvas, { primary: primaryTarget, raf });
     }
-    c.restore();
+
     states.set(canvas, {
       W,
       H,
@@ -190,6 +300,7 @@ globalThis.RotorPlot = (function () {
     s.probing = true;
     const x = left + (index * w) / (count - 1);
     const value = val(live, index);
+    const yLive = Math.max(top, Math.min(top + h, ypx(value)));
     const axis = spec
       ? index * live.result.binHz
       : (index * 1000) / live.record.rate;
@@ -214,26 +325,33 @@ globalThis.RotorPlot = (function () {
     overlay.height = Math.round(H * dpr);
     const c = overlay.getContext('2d');
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    c.strokeStyle = '#91a1b4';
+    // Vertical & horizontal hairline reticle
+    c.strokeStyle = 'rgba(242, 240, 236, 0.32)';
     c.lineWidth = 1;
-    c.setLineDash([3, 4]);
+    c.setLineDash([3, 3]);
     c.beginPath();
     c.moveTo(x, top);
     c.lineTo(x, top + h);
+    c.moveTo(left, yLive);
+    c.lineTo(left + w, yLive);
     c.stroke();
     c.setLineDash([]);
-    const dot = (v, col) => {
+    const dot = (v, col, glowCol) => {
       const y = Math.max(top, Math.min(top + h, ypx(v)));
+      c.beginPath();
+      c.arc(x, y, 6.5, 0, Math.PI * 2);
+      c.fillStyle = glowCol;
+      c.fill();
       c.beginPath();
       c.arc(x, y, 3.5, 0, Math.PI * 2);
       c.fillStyle = col;
       c.fill();
-      c.strokeStyle = '#10151b';
-      c.lineWidth = 2;
+      c.strokeStyle = '#0A0A0B';
+      c.lineWidth = 1.5;
       c.stroke();
     };
-    if (ref) dot(val(ref, index), '#7ca99a');
-    dot(value, '#f5b871');
+    if (ref) dot(val(ref, index), '#2EE59D', 'rgba(46, 229, 157, 0.25)');
+    dot(value, '#E5A952', 'rgba(229, 169, 82, 0.30)');
     const tw = tooltip.offsetWidth,
       th = tooltip.offsetHeight;
     const tx = x + 18 + tw < W ? x + 18 : Math.max(0, x - tw - 18);

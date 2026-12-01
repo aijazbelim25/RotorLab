@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0b0e11" />
+    <meta name="theme-color" content="#0A0A0B" />
     <meta
       name="description"
       content="An offline bearing vibration workbench. Compare measured signals and audit an interpretable classifier, one physical bearing at a time."
@@ -11,7 +11,7 @@
     <title>RotorLab — Bearing signal workbench</title>
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230b0e11'/%3E%3Cg fill='none' stroke='%23f5b871' stroke-width='2'%3E%3Ccircle cx='20' cy='20' r='13'/%3E%3Ccircle cx='20' cy='20' r='5'/%3E%3Cpath d='M20 3v7m0 20v7M3 20h7m20 0h7'/%3E%3C/g%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230A0A0B'/%3E%3Cg fill='none' stroke='%23E5A952' stroke-width='2'%3E%3Ccircle cx='20' cy='20' r='13'/%3E%3Ccircle cx='20' cy='20' r='5'/%3E%3Cpath d='M20 3v7m0 20v7M3 20h7m20 0h7'/%3E%3C/g%3E%3C/svg%3E"
     />
     <style>
       /*__FONTS__*/
@@ -82,10 +82,6 @@
       <section id="work-view" aria-labelledby="work-title">
         <div class="intro" data-enter>
           <div>
-            <div class="eyebrow">
-              <span class="eyebrow-line"></span> INSPECTION WORKSPACE
-              <span class="index">/ 01</span>
-            </div>
             <h1 id="work-title">
               Signal workbench<span class="heading-dot" aria-hidden="true"
                 >.</span
@@ -146,9 +142,6 @@
             <article class="scope" data-enter>
               <div class="scope-head">
                 <div>
-                  <div class="micro dark-label" id="scope-kicker">
-                    CHANNEL 01 / ACCELEROMETER
-                  </div>
                   <h2 id="chart-title">Acceleration waveform</h2>
                 </div>
                 <div
@@ -275,10 +268,6 @@
       <section id="bench-view" hidden aria-labelledby="bench-title">
         <div class="intro" data-enter>
           <div>
-            <div class="eyebrow">
-              <span class="eyebrow-line"></span> VALIDATION LOG
-              <span class="index">/ 02</span>
-            </div>
             <h1 id="bench-title">
               Benchmark<span class="heading-dot" aria-hidden="true">.</span>
             </h1>
@@ -432,7 +421,6 @@
     </footer>
     <dialog id="import-dialog" aria-labelledby="import-title">
       <form id="import-form" novalidate>
-        <div class="eyebrow"><span class="index">IN</span> / LOCAL FILE</div>
         <h2 id="import-title">Inspect your own signal</h2>
         <p>
           Your file stays in this browser. The Ottawa classifier is not applied
