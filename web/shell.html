@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0e11" />
+    <meta
+      name="description"
+      content="An offline bearing vibration workbench. Compare measured signals and audit an interpretable classifier, one physical bearing at a time."
+    />
+    <title>RotorLab — Bearing signal workbench</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230b0e11'/%3E%3Cg fill='none' stroke='%23f5b871' stroke-width='2'%3E%3Ccircle cx='20' cy='20' r='13'/%3E%3Ccircle cx='20' cy='20' r='5'/%3E%3Cpath d='M20 3v7m0 20v7M3 20h7m20 0h7'/%3E%3C/g%3E%3C/svg%3E"
+    />
+    <style>
+      /*__FONTS__*/
+      /*__STYLE__*/
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#work-title">Skip to instrument</a>
+    <aside class="rail" aria-label="Workspace">
+      <div class="rail-logo" aria-hidden="true">
+        <svg viewBox="0 0 40 40">
+          <circle cx="20" cy="20" r="13" />
+          <circle cx="20" cy="20" r="5" />
+          <path d="M20 3v7m0 20v7M3 20h7m20 0h7" />
+          <circle cx="10.8" cy="10.8" r="1.5" />
+          <circle cx="29.2" cy="29.2" r="1.5" />
+        </svg>
+      </div>
+      <nav class="rail-nav" aria-label="Main navigation" data-motion-group>
+        <span class="segment-indicator" aria-hidden="true"></span>
+        <button
+          id="nav-work"
+          aria-label="Workbench"
+          aria-pressed="true"
+          title="Workbench (1)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 12h4l2-7 4 14 3-10 2 3h5" /></svg
+          ><span>Workbench</span>
+        </button>
+        <button
+          id="nav-bench"
+          aria-label="Benchmark"
+          aria-pressed="false"
+          title="Benchmark (2)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 20V4m0 16h17M8 15v-3m5 3V7m5 8v-5" /></svg
+          ><span>Benchmark</span>
+        </button>
+      </nav>
+      <div class="rail-bottom">
+        <span class="rail-version">RL<br />02</span>
+      </div>
+    </aside>
+    <header class="mast">
+      <div class="brand">
+        rotorlab<span class="brand-slash">/</span
+        ><span class="brand-sub">Signal intelligence</span>
+      </div>
+      <div class="mast-right">
+        <button
+          id="command-open"
+          class="command-launch"
+          aria-label="Find a specimen Ctrl K"
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="8.5" cy="8.5" r="5" />
+            <path d="m12 12 5 5" />
+          </svg>
+          <span>Find a specimen</span>&#32;<kbd>Ctrl K</kbd>
+        </button>
+        <span class="local"><i></i> Offline ready</span
+        ><span class="version">LOCAL-FIRST INSTRUMENT</span>
+      </div>
+    </header>
+    <main>
+      <section id="work-view" aria-labelledby="work-title">
+        <div class="intro" data-enter>
+          <div>
+            <div class="eyebrow">
+              <span class="eyebrow-line"></span> INSPECTION WORKSPACE
+              <span class="index">/ 01</span>
+            </div>
+            <h1 id="work-title">
+              Signal workbench<span class="heading-dot" aria-hidden="true"
+                >.</span
+              >
+            </h1>
+            <p>Find the change. Inspect the evidence.</p>
+          </div>
+          <div class="actions">
+            <button id="inspect-missed" class="button roll-button">
+              <span aria-hidden="true">⌖</span
+              ><span class="roll-label"
+                ><span>Inspect a missed fault</span
+                ><span aria-hidden="true">Open I-3-1</span></span
+              ></button
+            ><button id="import-open" class="button roll-button">
+              <span aria-hidden="true">↑</span
+              ><span class="roll-label"
+                ><span>Import CSV</span
+                ><span aria-hidden="true">Inspect a file</span></span
+              ></button
+            ><button id="export-report" class="button primary roll-button">
+              <span aria-hidden="true">↓</span
+              ><span class="roll-label"
+                ><span>Export report</span
+                ><span aria-hidden="true">Save the evidence</span></span
+              >
+            </button>
+          </div>
+        </div>
+        <div class="selection" data-enter>
+          <div class="sel-bearing">
+            <label class="micro" for="bearing">SPECIMEN</label
+            ><select id="bearing"></select>
+          </div>
+          <fieldset class="sel-stage">
+            <legend class="micro">RECORDING STAGE</legend>
+            <div id="stages" class="segments" data-motion-group>
+              <span class="segment-indicator" aria-hidden="true"></span>
+              <button data-stage="0" aria-pressed="false">
+                <i class="stage-dot healthy"></i>Healthy</button
+              ><button data-stage="1" aria-pressed="false">
+                <i class="stage-dot developing"></i>Developing</button
+              ><button data-stage="2" aria-pressed="true">
+                <i class="stage-dot faulty"></i>Faulty
+              </button>
+            </div>
+          </fieldset>
+          <div class="origin">
+            <span class="micro">SIGNAL SOURCE</span
+            ><b id="source-name">Ottawa bearing rig</b
+            ><span class="source-detail"
+              >Real recordings. On-device analysis.</span
+            >
+          </div>
+        </div>
+        <div class="inspection">
+          <div class="signal-column">
+            <article class="scope" data-enter>
+              <div class="scope-head">
+                <div>
+                  <div class="micro dark-label" id="scope-kicker">
+                    CHANNEL 01 / ACCELEROMETER
+                  </div>
+                  <h2 id="chart-title">Acceleration waveform</h2>
+                </div>
+                <div
+                  class="scope-switch segments"
+                  aria-label="Chart type"
+                  data-motion-group
+                >
+                  <span class="segment-indicator" aria-hidden="true"></span>
+                  <button id="time-mode" aria-pressed="true">Waveform</button
+                  ><button id="freq-mode" aria-pressed="false">Spectrum</button>
+                </div>
+              </div>
+              <div class="scope-meta">
+                <span class="signal-key"><i></i>Selected</span
+                ><label id="overlay-label"
+                  ><input id="overlay" type="checkbox" checked />
+                  <span>Healthy reference</span></label
+                ><span id="scale-meta"></span>
+              </div>
+              <div class="plot-wrap">
+                <canvas
+                  tabindex="0"
+                  aria-describedby="plot-help"
+                  id="plot"
+                  role="img"
+                  aria-label="Acceleration waveform; numerical summary below"
+                ></canvas
+                ><canvas id="plot-cursor" aria-hidden="true" hidden></canvas>
+                <div id="plot-tooltip" class="plot-tooltip" hidden>
+                  <span class="probe-caption" id="probe-x"></span
+                  ><strong id="probe-y"></strong><span id="probe-ref"></span>
+                </div>
+              </div>
+              <p id="plot-help" class="sr">
+                Hover or tap to inspect a measured sample. Focus this chart and
+                use left or right arrows, Home or End to move the probe. Escape
+                clears it.
+              </p>
+              <p id="probe-readout" class="sr" role="status"></p>
+              <div class="scope-foot">
+                <span id="chart-note"></span
+                ><button id="span-toggle" type="button">
+                  Zoom in <span aria-hidden="true">＋</span>
+                </button>
+              </div>
+            </article>
+            <section class="measure" data-enter>
+              <div class="section-h">
+                <h2>Signal measurements</h2>
+                <span class="micro">TIME + FREQUENCY</span>
+              </div>
+              <dl class="stats">
+                <div>
+                  <dt>RMS amplitude</dt>
+                  <dd id="rms-value"></dd>
+                </div>
+                <div>
+                  <dt>Crest factor</dt>
+                  <dd id="crest-value"></dd>
+                </div>
+                <div>
+                  <dt>Pearson kurtosis</dt>
+                  <dd id="kurt-value"></dd>
+                </div>
+                <div>
+                  <dt>Dominant frequency</dt>
+                  <dd id="peak-value"></dd>
+                </div>
+              </dl>
+              <p class="fine" id="measurement-note"></p>
+            </section>
+          </div>
+          <div class="inspector">
+            <aside class="readout" data-enter>
+              <div class="micro">
+                MODEL ASSESSMENT <span class="r-index">/ A</span>
+              </div>
+              <div class="model-name">Seven-feature classifier</div>
+              <div class="decision-wrap">
+                <span class="decision-icon" aria-hidden="true">↗</span>
+                <p class="signal-tag" id="decision"></p>
+              </div>
+              <div id="disagreement-badge" class="disagreement-badge" hidden></div>
+              <p id="explanation"></p>
+              <p class="fine" id="rms-call"></p>
+              <div class="sep"></div>
+              <div class="micro">WHAT DROVE THE RESULT (ALL 7 FEATURES)</div>
+              <div class="evidence-axis" id="evidence-axis" aria-hidden="true">
+                <span>Baseline</span><span>0</span><span>Review</span>
+              </div>
+              <ul id="drivers"></ul>
+              <div id="net-margin" class="net-margin" hidden></div>
+              <p class="evidence-note">Signed evidence, not confidence.</p>
+              <button id="go-benchmark" class="textbutton">
+                Audit this model <span aria-hidden="true">↗</span>
+              </button>
+            </aside>
+            <section class="identity" data-enter>
+              <div class="section-h">
+                <h2>Recording notes</h2>
+                <span class="micro">SOURCE LOG</span>
+              </div>
+              <dl class="pairs">
+                <div>
+                  <dt>Recording ID</dt>
+                  <dd id="record-id"></dd>
+                </div>
+                <div>
+                  <dt>Source label</dt>
+                  <dd id="ground-truth"></dd>
+                </div>
+                <div>
+                  <dt>Capture</dt>
+                  <dd id="capture-meta"></dd>
+                </div>
+              </dl>
+              <div class="identity-foot">
+                <span class="static-dot"></span> Source label ≠ model prediction
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+      <section id="bench-view" hidden aria-labelledby="bench-title">
+        <div class="intro" data-enter>
+          <div>
+            <div class="eyebrow">
+              <span class="eyebrow-line"></span> VALIDATION LOG
+              <span class="index">/ 02</span>
+            </div>
+            <h1 id="bench-title">
+              Benchmark<span class="heading-dot" aria-hidden="true">.</span>
+            </h1>
+            <p>
+              Every prediction below was made with the entire test bearing held
+              out.
+            </p>
+          </div>
+          <div class="actions">
+            <button id="bench-inspect-missed" class="button">
+              Inspect a missed fault (I-3-1) ↗
+            </button>
+            <button id="back-work" class="button">← Workbench</button>
+          </div>
+        </div>
+        <div class="bench-summary" data-enter>
+          <section>
+            <div class="micro">PRIMARY SCORE</div>
+            <h2 id="ba"></h2>
+            <p>Balanced accuracy</p>
+            <small id="rms-bench"></small
+            ><svg
+              id="accuracy-chart"
+              viewBox="0 0 320 122"
+              role="img"
+              aria-label="Balanced accuracy comparison on a zero-to-100-percent axis"
+            ></svg>
+          </section>
+          <div class="matrix-wrap">
+            <h2>Confusion matrix</h2>
+            <table class="matrix">
+              <caption class="sr">
+                Rows: source labels. Columns: model predictions.
+              </caption>
+              <thead>
+                <tr>
+                  <th>Actual ↓ / Predicted →</th>
+                  <th>Baseline-like</th>
+                  <th>Review</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>Healthy</th>
+                  <td id="tn"></td>
+                  <td id="fp"></td>
+                </tr>
+                <tr>
+                  <th>Developing or faulty</th>
+                  <td id="fn"></td>
+                  <td id="tp"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="protocol">
+            <h2>What counts as a test?</h2>
+            <p id="protocol-text"></p>
+            <p id="quality"></p>
+          </div>
+        </div>
+        <div class="section-h log-head">
+          <div>
+            <div class="micro">OUT-OF-FOLD PREDICTIONS</div>
+            <h2>Recording ledger</h2>
+          </div>
+          <label
+            >Show
+            <select id="ledger-filter">
+              <option value="all">All recordings</option>
+              <option value="errors">Errors only</option>
+              <option value="missed">Missed faults</option>
+              <option value="false">False alarms</option>
+            </select></label
+          >
+        </div>
+        <p class="fine" id="ledger-count" aria-live="polite"></p>
+        <div class="table-scroll">
+          <table class="ledger">
+            <thead>
+              <tr>
+                <th>Recording</th>
+                <th>Bearing</th>
+                <th>Source stage</th>
+                <th>Model call</th>
+                <th>Outcome</th>
+                <th><span class="sr">Open</span></th>
+              </tr>
+            </thead>
+            <tbody id="ledger"></tbody>
+          </table>
+        </div>
+      </section>
+      <details class="method" id="method">
+        <summary>
+          <span>Method, data credits &amp; limitations</span
+          ><span class="summary-icon" aria-hidden="true">＋</span>
+        </summary>
+        <div>
+          <p>
+            <strong>Instrument.</strong> Acceleration is mean-centered. The
+            spectrum uses a periodic Hann window, up to 4,096 points and 50%
+            overlap. RMS, crest factor, Pearson kurtosis, and four spectral
+            power fractions feed a standardized nearest-centroid classifier.
+            Contributions are signed distance differences, not probabilities.
+          </p>
+          <p>
+            <strong>Evaluation.</strong> One fixed excerpt per recording. All
+            stages of one bearing are held out together. The model screens for a
+            change from healthy; it does not diagnose a fault type, estimate
+            failure time or establish industrial reliability. Imported files
+            receive signal analysis only.
+          </p>
+          <p>
+            <strong>Data.</strong> Mert Sehri &amp; Patrick Dumond,
+            <a
+              href="https://data.mendeley.com/datasets/y2px5tg92h/5"
+              target="_blank"
+              rel="noopener noreferrer"
+              >University of Ottawa Rolling-element Dataset, v5</a
+            >
+            (<a
+              href="https://creativecommons.org/licenses/by/4.0/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >CC BY 4.0</a
+            >). Cropped accelerometer excerpts from the
+            <a
+              href="https://data.brainchip.com/dataset-mirror/uored_vafcls/readme.txt"
+              target="_blank"
+              rel="noopener noreferrer"
+              >BrainChip float32 mirror</a
+            >; rate and amplitude unchanged.
+            <a
+              href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10331275/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Rig &amp; units</a
+            >. No endorsement.
+          </p>
+          <details class="notices">
+            <summary>Third-party software &amp; font notices</summary>
+            <pre id="third-party-notices">__NOTICES__</pre>
+          </details>
+        </div>
+      </details>
+    </main>
+    <footer>
+      <span>ROTORLAB <span class="dim">/</span> INSTRUMENT 002</span
+      ><span>Built for inspection, not maintenance decisions.</span>
+    </footer>
+    <dialog id="import-dialog" aria-labelledby="import-title">
+      <form id="import-form" novalidate>
+        <div class="eyebrow"><span class="index">IN</span> / LOCAL FILE</div>
+        <h2 id="import-title">Inspect your own signal</h2>
+        <p>
+          Your file stays in this browser. The Ottawa classifier is not applied
+          to external data.
+        </p>
+        <label for="csv-file">Signal file (.csv)</label
+        ><input
+          id="csv-file"
+          type="file"
+          accept=".csv,text/csv,text/plain"
+        /><label for="rate">Sample rate in Hz</label
+        ><input
+          id="rate"
+          type="number"
+          min="1"
+          max="192000"
+          step="any"
+          placeholder="Required for one-column files"
+        />
+        <p class="fine">
+          Use <code>accel</code> (m/s²) or <code>time_s,accel</code> (seconds,
+          m/s²). Timestamps supply the rate in two-column files. 256–65,536
+          readings; 2 MiB maximum.
+        </p>
+        <p id="import-error" role="alert"></p>
+        <div class="dialog-actions">
+          <button id="cancel-import" type="button" class="button">Cancel</button
+          ><button type="submit" id="load-csv" class="button primary">
+            Analyze file →
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="command-dialog" aria-labelledby="command-title">
+      <h2 id="command-title" class="sr">Find a bearing or action</h2>
+      <div class="command-search">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="8.5" cy="8.5" r="5" />
+          <path d="m12 12 5 5" /></svg
+        ><input
+          id="command-query"
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Find a bearing or action…"
+          aria-label="Search bearings or actions"
+          aria-controls="command-results"
+        /><button id="command-close" aria-label="Esc, close search">Esc</button>
+      </div>
+      <p class="command-section">JUMP TO A SPECIMEN OR ACTION</p>
+      <ul id="command-results"></ul>
+      <p id="command-empty" hidden>No matching specimens or actions.</p>
+      <div class="command-footer">
+        <span><kbd>↑</kbd><kbd>↓</kbd> navigate <kbd>↵</kbd> open</span
+        ><span id="command-count" role="status"></span>
+      </div>
+    </dialog>
+    <div class="sr" id="announcement" role="status"></div>
+    <noscript
+      >RotorLab requires JavaScript to compute the signal measurements on this
+      device.</noscript
+    >
+    <script type="application/json" id="payload">
+      __PAYLOAD__
+    </script>
+    <script>
+      /*__CODE__*/
+    </script>
+  </body>
+</html>

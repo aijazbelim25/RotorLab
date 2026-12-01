@@ -1,0 +1,21 @@
+{
+  "scientificFilesUnchanged": {
+    "src/signal.js": true,
+    "src/model.js": true,
+    "src/importer.js": true,
+    "data/library.json": true,
+    "data/features.json": true,
+    "data/benchmark.json": true
+  },
+  "sourceScanFindings": [],
+  "brokenLocalLinks": [],
+  "unresolvedBuildTokens": [],
+  "runtimeExternalScripts": [],
+  "video": {
+    "fps": 25.0,
+    "frames": 573,
+    "seconds": 22.92,
+    "width": 1440,
+    "height": 1160
+  }
+}
