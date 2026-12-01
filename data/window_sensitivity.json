@@ -1,0 +1,166 @@
+{
+  "counts": {
+    "bearings": 20,
+    "recordings": 60,
+    "windowsPerRecording": 5,
+    "totalWindows": 300
+  },
+  "windowStarts": [
+    0,
+    84000,
+    168000,
+    252000,
+    336000
+  ],
+  "clipLength": 16384,
+  "windowMetrics_7feat": {
+    "balancedAccuracy": 0.84,
+    "sensitivity": 0.73,
+    "specificity": 0.95,
+    "tp": 146,
+    "fn": 54,
+    "tn": 95,
+    "fp": 5,
+    "total": 300
+  },
+  "windowMetrics_rms": {
+    "balancedAccuracy": 0.9075,
+    "sensitivity": 0.865,
+    "specificity": 0.95,
+    "tp": 173,
+    "fn": 27,
+    "tn": 95,
+    "fp": 5,
+    "total": 300
+  },
+  "recordingSensitivity_7feat": {
+    "sensitiveRecordings": 5,
+    "totalRecordings": 60,
+    "sensitiveBearings": 4,
+    "totalBearings": 20,
+    "recordings": [
+      {
+        "id": "I-3-1",
+        "bearing": 3,
+        "stage": 1,
+        "actual": "flag",
+        "flagCount": 2,
+        "baselineCount": 3,
+        "preds": [
+          "flag",
+          "baseline",
+          "baseline",
+          "baseline",
+          "flag"
+        ],
+        "marginRange": [
+          -0.7816065749516874,
+          0.9679790354793926
+        ]
+      },
+      {
+        "id": "O-8-1",
+        "bearing": 8,
+        "stage": 1,
+        "actual": "flag",
+        "flagCount": 2,
+        "baselineCount": 3,
+        "preds": [
+          "baseline",
+          "baseline",
+          "baseline",
+          "flag",
+          "flag"
+        ],
+        "marginRange": [
+          -1.9313713989413912,
+          1.7875708031323292
+        ]
+      },
+      {
+        "id": "O-8-2",
+        "bearing": 8,
+        "stage": 2,
+        "actual": "flag",
+        "flagCount": 3,
+        "baselineCount": 2,
+        "preds": [
+          "flag",
+          "baseline",
+          "flag",
+          "flag",
+          "baseline"
+        ],
+        "marginRange": [
+          -3.6288138947098045,
+          9.143675503030192
+        ]
+      },
+      {
+        "id": "B-12-1",
+        "bearing": 12,
+        "stage": 1,
+        "actual": "flag",
+        "flagCount": 2,
+        "baselineCount": 3,
+        "preds": [
+          "baseline",
+          "flag",
+          "flag",
+          "baseline",
+          "baseline"
+        ],
+        "marginRange": [
+          -2.3562805317411915,
+          0.7769338589942416
+        ]
+      },
+      {
+        "id": "C-20-2",
+        "bearing": 20,
+        "stage": 2,
+        "actual": "flag",
+        "flagCount": 2,
+        "baselineCount": 3,
+        "preds": [
+          "flag",
+          "baseline",
+          "baseline",
+          "flag",
+          "baseline"
+        ],
+        "marginRange": [
+          -1.1723212923332218,
+          0.819456091268704
+        ]
+      }
+    ]
+  },
+  "recordingSensitivity_rms": {
+    "sensitiveRecordings": 1,
+    "totalRecordings": 60,
+    "sensitiveBearings": 1,
+    "totalBearings": 20,
+    "recordings": [
+      {
+        "id": "C-18-1",
+        "bearing": 18,
+        "stage": 1,
+        "actual": "flag",
+        "flagCount": 3,
+        "baselineCount": 2,
+        "preds": [
+          "flag",
+          "baseline",
+          "baseline",
+          "flag",
+          "flag"
+        ],
+        "marginRange": [
+          -0.18463152301164265,
+          0.46259739091980184
+        ]
+      }
+    ]
+  }
+}

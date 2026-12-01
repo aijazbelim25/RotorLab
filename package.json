@@ -1,0 +1,15 @@
+{
+  "name": "rotorlab-workbench",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Offline vibration workbench with bearing-grouped evaluation on real accelerometer signals.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "features": "node scripts/features.js",
+    "benchmark": "node scripts/benchmark.js",
+    "build": "node scripts/features.js && node scripts/benchmark.js && node scripts/build.js"
+  }
+}

@@ -1,0 +1,384 @@
+{
+  "dataset": "CWRU Bearing Data Center (via srigas/CWRU_Bearing_NumPy)",
+  "units": "Raw g converted to m/s^2 (* 9.80665)",
+  "frozen_48k_rms": {
+    "balancedAccuracy": 0.6666666666666666,
+    "sensitivity": 0.3333333333333333,
+    "specificity": 1.0,
+    "tp": 4,
+    "fn": 8,
+    "tn": 4,
+    "fp": 0,
+    "total": 16
+  },
+  "frozen_48k_7feat": {
+    "balancedAccuracy": 0.5,
+    "sensitivity": 0.0,
+    "specificity": 1.0,
+    "tp": 0,
+    "fn": 12,
+    "tn": 4,
+    "fp": 0,
+    "total": 16
+  },
+  "frozen_12k_faults_only_rms": {
+    "balancedAccuracy": null,
+    "sensitivity": 0.0,
+    "specificity": null,
+    "tp": 0,
+    "fn": 12,
+    "tn": 0,
+    "fp": 0,
+    "total": 12
+  },
+  "cwru_leave_one_rpm_out_48k_rms": {
+    "balancedAccuracy": 0.875,
+    "sensitivity": 0.75,
+    "specificity": 1.0,
+    "tp": 9,
+    "fn": 3,
+    "tn": 4,
+    "fp": 0,
+    "total": 16
+  },
+  "cwru_leave_one_rpm_out_48k_7feat": {
+    "balancedAccuracy": 1.0,
+    "sensitivity": 1.0,
+    "specificity": 1.0,
+    "tp": 12,
+    "fn": 0,
+    "tn": 4,
+    "fp": 0,
+    "total": 16
+  },
+  "sample_rms_ranges_ms2": {
+    "cwru_normal": [
+      0.6156175170659107,
+      0.7135538585083743
+    ],
+    "cwru_fault_48k": [
+      1.3854803932511008,
+      12.56308834252672
+    ],
+    "cwru_fault_12k": [
+      1.348852371584365,
+      6.600890467008946
+    ]
+  },
+  "rows_48k": [
+    {
+      "id": "1797_Normal",
+      "rpm": 1797,
+      "fault": "Normal",
+      "rate": 48000,
+      "actual": "baseline",
+      "rms_ms2": 0.7135538585083743,
+      "pred_rms": "baseline",
+      "margin_rms": -7.80038690030719,
+      "pred_7": "baseline",
+      "margin_7": -4.4057790107222425
+    },
+    {
+      "id": "1772_Normal",
+      "rpm": 1772,
+      "fault": "Normal",
+      "rate": 48000,
+      "actual": "baseline",
+      "rms_ms2": 0.6312637820477169,
+      "pred_rms": "baseline",
+      "margin_rms": -8.167886472126119,
+      "pred_7": "baseline",
+      "margin_7": -8.176631698265046
+    },
+    {
+      "id": "1750_Normal",
+      "rpm": 1750,
+      "fault": "Normal",
+      "rate": 48000,
+      "actual": "baseline",
+      "rms_ms2": 0.6156175170659107,
+      "pred_rms": "baseline",
+      "margin_rms": -8.243159296787987,
+      "pred_7": "baseline",
+      "margin_7": -7.608718161311976
+    },
+    {
+      "id": "1730_Normal",
+      "rpm": 1730,
+      "fault": "Normal",
+      "rate": 48000,
+      "actual": "baseline",
+      "rms_ms2": 0.6313029349503165,
+      "pred_rms": "baseline",
+      "margin_rms": -8.167700460763086,
+      "pred_7": "baseline",
+      "margin_7": -8.040475081101338
+    },
+    {
+      "id": "1797_IR_7_DE48",
+      "rpm": 1797,
+      "fault": "IR",
+      "rate": 48000,
+      "actual": "flag",
+      "rms_ms2": 5.740563885341993,
+      "pred_rms": "baseline",
+      "margin_rms": -1.5469708168862089,
+      "pred_7": "baseline",
+      "margin_7": -0.6236078690597087
+    },
+    {
+      "id": "1797_B_7_DE48",
+      "rpm": 1797,
+      "fault": "B",
+      "rate": 48000,
+      "actual": "flag",
+      "rms_ms2": 1.4851992419133075,
+      "pred_rms": "baseline",
+      "margin_rms": -5.601862683900913,
+      "pred_7": "baseline",
+      "margin_7": -9.256227310926223
+    },
+    {
+      "id": "1797_OR@6_7_DE48",
+      "rpm": 1797,
+      "fault": "OR@6",
+      "rate": 48000,
+      "actual": "flag",
+      "rms_ms2": 12.56308834252672,
+      "pred_rms": "flag",
+      "margin_rms": 0.8019891859427549,
+      "pred_7": "baseline",
+      "margin_7": -0.005134659499152372
+    },
+    {
+      "id": "1772_IR_7_DE48",
+      "rpm": 1772,
+      "fault": "IR",
+      "rate": 48000,
+      "actual": "flag",
+      "rms_ms2": 2.7521570259964783,
+      "pred_rms": "baseline",
+      "margin_rms": -3.751871770089057,
+      "pred_7": "baseline",
+      "margin_7": -2.516981318555965
+    },
+    {
+      "id": "1772_B_7_DE48",
+      "rpm": 1772,
+      "fault": "B",
+      "rate": 48000,
+      "actual": "flag",
+      "rms_ms2": 1.3854803932511008,
+      "pred_rms": "baseline",
+      "margin_rms": -5.810310403386601,
+      "pred_7": "baseline",
+      "margin_7": -9.649626256673896
+    },
+    {
+      "id": "1772_OR@6_7_DE48",
+      "rpm": 1772,
+      "fault": "OR@6",
+      "rate": 48000,
+      "actual": "flag",
+      "rms_ms2": 10.49308754759475,
+      "pred_rms": "flag",
+      "margin_rms": 0.2620012363065001,
+      "pred_7": "baseline",
+      "margin_7": -0.5516586704781836
+    },
+    {
+      "id": "1750_IR_7_DE48",
+      "rpm": 1750,
+      "fault": "IR",
+      "rate": 48000,
+      "actual": "flag",
+      "rms_ms2": 2.753673308721882,
+      "pred_rms": "baseline",
+      "margin_rms": -3.750219856896776,
+      "pred_7": "baseline",
+      "margin_7": -2.2338277680076897
+    },
+    {
+      "id": "1750_B_7_DE48",
+      "rpm": 1750,
+      "fault": "B",
+      "rate": 48000,
+      "actual": "flag",
+      "rms_ms2": 1.4021474774035747,
+      "pred_rms": "baseline",
+      "margin_rms": -5.774446310315376,
+      "pred_7": "baseline",
+      "margin_7": -9.570897690008483
+    },
+    {
+      "id": "1750_OR@6_7_DE48",
+      "rpm": 1750,
+      "fault": "OR@6",
+      "rate": 48000,
+      "actual": "flag",
+      "rms_ms2": 10.127365220995227,
+      "pred_rms": "flag",
+      "margin_rms": 0.15560441131999714,
+      "pred_7": "baseline",
+      "margin_7": -0.5831098025110799
+    },
+    {
+      "id": "1730_IR_7_DE48",
+      "rpm": 1730,
+      "fault": "IR",
+      "rate": 48000,
+      "actual": "flag",
+      "rms_ms2": 2.7660121180611394,
+      "pred_rms": "baseline",
+      "margin_rms": -3.7368110697439567,
+      "pred_7": "baseline",
+      "margin_7": -2.291580018877588
+    },
+    {
+      "id": "1730_B_7_DE48",
+      "rpm": 1730,
+      "fault": "B",
+      "rate": 48000,
+      "actual": "flag",
+      "rms_ms2": 1.4187359522692153,
+      "pred_rms": "baseline",
+      "margin_rms": -5.739172191521998,
+      "pred_7": "baseline",
+      "margin_7": -9.61827575521087
+    },
+    {
+      "id": "1730_OR@6_7_DE48",
+      "rpm": 1730,
+      "fault": "OR@6",
+      "rate": 48000,
+      "actual": "flag",
+      "rms_ms2": 9.794874556203295,
+      "pred_rms": "flag",
+      "margin_rms": 0.055486572032277096,
+      "pred_7": "baseline",
+      "margin_7": -0.5574311974067644
+    }
+  ],
+  "rows_12k": [
+    {
+      "id": "1797_IR_7_DE12",
+      "rpm": 1797,
+      "fault": "IR",
+      "rate": 12000,
+      "actual": "flag",
+      "rms_ms2": 2.8288736294627475,
+      "pred_rms": "baseline",
+      "margin_rms": -3.669413890630304
+    },
+    {
+      "id": "1797_B_7_DE12",
+      "rpm": 1797,
+      "fault": "B",
+      "rate": 12000,
+      "actual": "flag",
+      "rms_ms2": 1.348852371584365,
+      "pred_rms": "baseline",
+      "margin_rms": -5.890666331641639
+    },
+    {
+      "id": "1797_OR@6_7_DE12",
+      "rpm": 1797,
+      "fault": "OR@6",
+      "rate": 12000,
+      "actual": "flag",
+      "rms_ms2": 6.600890467008946,
+      "pred_rms": "baseline",
+      "margin_rms": -1.128146564124989
+    },
+    {
+      "id": "1772_IR_7_DE12",
+      "rpm": 1772,
+      "fault": "IR",
+      "rate": 12000,
+      "actual": "flag",
+      "rms_ms2": 2.8656325090084604,
+      "pred_rms": "baseline",
+      "margin_rms": -3.630693290527076
+    },
+    {
+      "id": "1772_B_7_DE12",
+      "rpm": 1772,
+      "fault": "B",
+      "rate": 12000,
+      "actual": "flag",
+      "rms_ms2": 1.3526009298445085,
+      "pred_rms": "baseline",
+      "margin_rms": -5.882343005223659
+    },
+    {
+      "id": "1772_OR@6_7_DE12",
+      "rpm": 1772,
+      "fault": "OR@6",
+      "rate": 12000,
+      "actual": "flag",
+      "rms_ms2": 5.841535758833952,
+      "pred_rms": "baseline",
+      "margin_rms": -1.4946765633812344
+    },
+    {
+      "id": "1750_IR_7_DE12",
+      "rpm": 1750,
+      "fault": "IR",
+      "rate": 12000,
+      "actual": "flag",
+      "rms_ms2": 2.9204179588463908,
+      "pred_rms": "baseline",
+      "margin_rms": -3.5738962324309527
+    },
+    {
+      "id": "1750_B_7_DE12",
+      "rpm": 1750,
+      "fault": "B",
+      "rate": 12000,
+      "actual": "flag",
+      "rms_ms2": 1.426571936610769,
+      "pred_rms": "baseline",
+      "margin_rms": -5.722652754712414
+    },
+    {
+      "id": "1750_OR@6_7_DE12",
+      "rpm": 1750,
+      "fault": "OR@6",
+      "rate": 12000,
+      "actual": "flag",
+      "rms_ms2": 5.516821285853442,
+      "pred_rms": "baseline",
+      "margin_rms": -1.666204290542506
+    },
+    {
+      "id": "1730_IR_7_DE12",
+      "rpm": 1730,
+      "fault": "IR",
+      "rate": 12000,
+      "actual": "flag",
+      "rms_ms2": 3.0439222233090466,
+      "pred_rms": "baseline",
+      "margin_rms": -3.449670524706365
+    },
+    {
+      "id": "1730_B_7_DE12",
+      "rpm": 1730,
+      "fault": "B",
+      "rate": 12000,
+      "actual": "flag",
+      "rms_ms2": 1.5172440310325659,
+      "pred_rms": "baseline",
+      "margin_rms": -5.537840726835274
+    },
+    {
+      "id": "1730_OR@6_7_DE12",
+      "rpm": 1730,
+      "fault": "OR@6",
+      "rate": 12000,
+      "actual": "flag",
+      "rms_ms2": 5.5964957400156,
+      "pred_rms": "baseline",
+      "margin_rms": -1.623199911432028
+    }
+  ]
+}
