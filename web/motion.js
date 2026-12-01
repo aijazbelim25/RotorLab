@@ -129,6 +129,119 @@ globalThis.RotorMotion = (() => {
           () => restore(element),
         );
       });
+    document.querySelectorAll('#drivers .driver-track rect').forEach((rect, i) => {
+      const targetW = rect.getAttribute('width');
+      if (!targetW || reduced()) return;
+      const x = Number(rect.getAttribute('x') || 0);
+      rect.style.transformOrigin = x < 100 ? '100px 2px' : '100px 2px';
+      animate(
+        rect,
+        {
+          scaleX: [0, 1],
+          duration: 420,
+          delay: Math.min(i * 35, 210),
+          ease: 'outQuint',
+        },
+        () => rect.style.removeProperty('transform'),
+      );
+    });
+  }
+
+  let ambientStage = 1;
+  let ambientRaf = 0;
+  let pointerX = 0.5;
+  let pointerY = 0.5;
+  const particles = Array.from({ length: 18 }, (_, i) => ({
+    x: (i + 0.5) / 18,
+    phase: i * 0.7,
+    speed: 0.00018 + (i % 5) * 0.00004,
+    size: 1.1 + (i % 3) * 0.5,
+  }));
+
+  function drawAmbient(now) {
+    const canvas = document.getElementById('ambient-wave');
+    if (!canvas) return;
+    const W = canvas.clientWidth;
+    const H = canvas.clientHeight;
+    if (!W || !H) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+    }
+    const c = canvas.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, W, H);
+    const t = now * 0.001;
+    const isHealthy = ambientStage === 0;
+    const isFaulty = ambientStage === 2;
+    const primary = isHealthy
+      ? 'rgba(46, 229, 157, 0.20)'
+      : isFaulty
+        ? 'rgba(239, 68, 68, 0.20)'
+        : 'rgba(229, 169, 82, 0.22)';
+    const secondary = isHealthy
+      ? 'rgba(46, 229, 157, 0.08)'
+      : 'rgba(229, 169, 82, 0.09)';
+    const freq = isHealthy ? 1.5 : isFaulty ? 3.4 : 2.3;
+    const amp = (isHealthy ? 10 : isFaulty ? 20 : 15) * (0.8 + pointerY * 0.4);
+    for (let layer = 0; layer < 3; layer++) {
+      c.beginPath();
+      const baseY = 72 + layer * 28;
+      for (let x = 0; x <= W; x += 10) {
+        const u = x / W;
+        const dist = Math.abs(u - pointerX);
+        const ripple = Math.exp(-dist * 7) * 9 * Math.sin(u * 18 - t * 3);
+        const y =
+          baseY +
+          Math.sin(u * Math.PI * 2 * freq + t * (0.8 + layer * 0.25) + layer) *
+            (amp * (1 - layer * 0.22)) +
+          (isFaulty ? Math.sin(u * 26 - t * 2.4) * 3.5 : 0) +
+          ripple;
+        if (x === 0) c.moveTo(x, y);
+        else c.lineTo(x, y);
+      }
+      c.strokeStyle = layer === 0 ? primary : secondary;
+      c.lineWidth = layer === 0 ? 1.25 : 0.9;
+      c.stroke();
+    }
+    for (const p of particles) {
+      const px = ((p.x + t * p.speed * 180) % 1) * W;
+      const py =
+        84 + Math.sin(p.phase + t * 1.1 + (px / W) * 4) * (amp * 0.9);
+      c.beginPath();
+      c.arc(px, py, p.size, 0, Math.PI * 2);
+      c.fillStyle = isHealthy
+        ? 'rgba(46, 229, 157, 0.35)'
+        : 'rgba(229, 169, 82, 0.32)';
+      c.fill();
+    }
+  }
+
+  function startAmbient() {
+    if (ambientRaf) cancelAnimationFrame(ambientRaf);
+    ambientRaf = 0;
+    if (reduced()) {
+      drawAmbient(0);
+      return;
+    }
+    const loop = (now) => {
+      if (reduced()) {
+        document.documentElement.dataset.motion = 'reduced';
+        settle();
+        drawAmbient(0);
+        ambientRaf = 0;
+        return;
+      }
+      drawAmbient(now);
+      ambientRaf = requestAnimationFrame(loop);
+    };
+    ambientRaf = requestAnimationFrame(loop);
+  }
+
+  function setState(stage) {
+    ambientStage = Number.isInteger(stage) ? stage : 1;
+    if (reduced()) drawAmbient(0);
   }
 
   function dialog(element) {
@@ -146,7 +259,22 @@ globalThis.RotorMotion = (() => {
       document.documentElement.dataset.motion = reduced() ? 'reduced' : 'full';
       if (reduced()) settle();
       syncGroups(true);
+      startAmbient();
     };
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        pointerX = Math.max(0, Math.min(1, e.clientX / (window.innerWidth || 1)));
+        pointerY = Math.max(0, Math.min(1, e.clientY / (window.innerHeight || 1)));
+        const card = e.target?.closest?.('.scope, .readout, .identity, .selection, .bench-summary');
+        if (card) {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+          card.style.setProperty('--my', `${e.clientY - r.top}px`);
+        }
+      },
+      { passive: true },
+    );
     preference.addEventListener('change', update);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) settle();
@@ -166,5 +294,5 @@ globalThis.RotorMotion = (() => {
     acquire();
   }
 
-  return { init, enter, acquire, refresh, dialog, syncGroups };
+  return { init, enter, acquire, refresh, dialog, syncGroups, setState };
 })();

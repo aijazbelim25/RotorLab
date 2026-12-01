@@ -267,6 +267,7 @@
         : `Measured ${nice(rec.startSample / rec.rate, 3)} s into the source recording. Reported speed: ${nice(rec.rpm)} rpm.`,
     );
     txt('announcement', `Inspecting ${rec.id}. ${$('decision').textContent}.`);
+    RotorMotion.setState(own ? 1 : rec.stage);
     chart();
     RotorMotion.refresh();
   }
@@ -407,6 +408,11 @@
     chart();
   };
   $('overlay').onchange = draw;
+  $('scan-toggle').onclick = () => {
+    const on = $('scan-toggle').getAttribute('aria-pressed') !== 'true';
+    pressed($('scan-toggle'), on);
+    RotorPlot.setSweep(on, $('plot'));
+  };
   function inspectMissedFault() {
     switchTo(false);
     choose(3, 1);

@@ -20,6 +20,7 @@
   </head>
   <body>
     <a class="skip-link" href="#work-title">Skip to instrument</a>
+    <canvas id="ambient-wave" aria-hidden="true"></canvas>
     <aside class="rail" aria-label="Workspace">
       <div class="rail-logo" aria-hidden="true">
         <svg viewBox="0 0 40 40">
@@ -159,7 +160,14 @@
                 ><label id="overlay-label"
                   ><input id="overlay" type="checkbox" checked />
                   <span>Healthy reference</span></label
-                ><span id="scale-meta"></span>
+                ><button
+                  id="scan-toggle"
+                  type="button"
+                  class="scan-toggle"
+                  aria-pressed="true"
+                >
+                  <i aria-hidden="true"></i><span>Sweep</span>
+                </button><span id="scale-meta"></span>
               </div>
               <div class="plot-wrap">
                 <canvas
@@ -169,6 +177,7 @@
                   role="img"
                   aria-label="Acceleration waveform; numerical summary below"
                 ></canvas
+                ><canvas id="plot-sweep" aria-hidden="true"></canvas
                 ><canvas id="plot-cursor" aria-hidden="true" hidden></canvas>
                 <div id="plot-tooltip" class="plot-tooltip" hidden>
                   <span class="probe-caption" id="probe-x"></span

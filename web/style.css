@@ -110,6 +110,21 @@ svg {
   white-space: nowrap;
   border: 0;
 }
+#ambient-wave {
+  position: fixed;
+  inset: 0 0 auto var(--rail);
+  width: calc(100% - var(--rail));
+  height: 240px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.65;
+}
+.mast,
+main,
+footer {
+  position: relative;
+  z-index: 1;
+}
 .skip-link {
   position: fixed;
   z-index: 100;
@@ -627,6 +642,39 @@ legend {
   border-radius: 3px;
   touch-action: pan-y;
 }
+.scan-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  min-height: 28px;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: #111113;
+  color: var(--muted);
+  font: 10px/1 var(--mono);
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+.scan-toggle i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.scan-toggle[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: #E5A95255;
+  background: #E5A95212;
+}
+.scan-toggle[aria-pressed='true'] i {
+  background: var(--accent);
+  box-shadow: 0 0 8px #E5A95288;
+}
+.scan-toggle:hover {
+  border-color: #52525B;
+}
+#plot-sweep,
 #plot-cursor {
   position: absolute;
   inset: 0;
@@ -1862,12 +1910,47 @@ kbd {
     font-size: 25px;
   }
 }
+.scope,
+.readout,
+.identity,
+.selection,
+.bench-summary {
+  position: relative;
+}
+.scope::after,
+.readout::after,
+.identity::after,
+.selection::after,
+.bench-summary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    380px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(229, 169, 82, 0.065),
+    transparent 62%
+  );
+  transition: opacity 0.35s var(--ease);
+}
+@media (hover: hover) {
+  .scope:hover::after,
+  .readout:hover::after,
+  .identity:hover::after,
+  .selection:hover::after,
+  .bench-summary:hover::after {
+    opacity: 1;
+  }
+}
 @media (max-width: 900px), (pointer: coarse) {
   #stages button,
   .scope-switch button {
     min-height: 44px;
   }
-  #overlay-label {
+  #overlay-label,
+  .scan-toggle {
     min-height: 44px;
   }
   .rail-nav button {

@@ -9,10 +9,87 @@ globalThis.RotorPlot = (function () {
   const states = new WeakMap();
   const bound = new WeakSet();
   const morphs = new WeakMap();
+  let sweepEnabled = true;
+  let sweepRaf = 0;
+  let sweepStart = 0;
   const reducedMotion = () =>
     typeof matchMedia === 'function' &&
     matchMedia('(prefers-reduced-motion: reduce)').matches;
   const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+
+  function stopSweep() {
+    if (sweepRaf) cancelAnimationFrame(sweepRaf);
+    sweepRaf = 0;
+    const sweepCanvas = document.getElementById('plot-sweep');
+    if (sweepCanvas) {
+      const ctx = sweepCanvas.getContext('2d');
+      ctx?.clearRect(0, 0, sweepCanvas.width, sweepCanvas.height);
+    }
+  }
+
+  function startSweep(canvas) {
+    stopSweep();
+    if (!sweepEnabled || reducedMotion()) return;
+    const sweepCanvas = document.getElementById('plot-sweep');
+    if (!sweepCanvas) return;
+    sweepStart = performance.now();
+    const tick = (now) => {
+      if (!sweepEnabled || reducedMotion()) {
+        stopSweep();
+        return;
+      }
+      const s = states.get(canvas);
+      if (!s || !canvas.clientWidth) {
+        sweepRaf = requestAnimationFrame(tick);
+        return;
+      }
+      const { W, H, dpr, left, top, w, h, count, live, val, ypx } = s;
+      if (sweepCanvas.width !== Math.round(W * dpr) || sweepCanvas.height !== Math.round(H * dpr)) {
+        sweepCanvas.width = Math.round(W * dpr);
+        sweepCanvas.height = Math.round(H * dpr);
+      }
+      const c = sweepCanvas.getContext('2d');
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      c.clearRect(0, 0, W, H);
+      const t = ((now - sweepStart) % 4200) / 4200;
+      const x = left + t * w;
+      const idx = Math.max(0, Math.min(count - 1, Math.round(t * (count - 1))));
+      const y = Math.max(top, Math.min(top + h, ypx(val(live, idx))));
+      c.save();
+      c.beginPath();
+      c.rect(left, top, w, h);
+      c.clip();
+      const trailW = Math.min(96, w * 0.22);
+      const grad = c.createLinearGradient(x - trailW, 0, x, 0);
+      grad.addColorStop(0, 'rgba(229, 169, 82, 0)');
+      grad.addColorStop(1, 'rgba(229, 169, 82, 0.13)');
+      c.fillStyle = grad;
+      c.fillRect(x - trailW, top, trailW, h);
+      c.strokeStyle = 'rgba(229, 169, 82, 0.65)';
+      c.lineWidth = 1;
+      c.beginPath();
+      c.moveTo(x, top);
+      c.lineTo(x, top + h);
+      c.stroke();
+      c.beginPath();
+      c.arc(x, y, 5.5, 0, Math.PI * 2);
+      c.fillStyle = 'rgba(229, 169, 82, 0.28)';
+      c.fill();
+      c.beginPath();
+      c.arc(x, y, 2.5, 0, Math.PI * 2);
+      c.fillStyle = '#E5A952';
+      c.fill();
+      c.restore();
+      sweepRaf = requestAnimationFrame(tick);
+    };
+    sweepRaf = requestAnimationFrame(tick);
+  }
+
+  function setSweep(enabled, canvas) {
+    sweepEnabled = Boolean(enabled);
+    if (sweepEnabled && canvas) startSweep(canvas);
+    else stopSweep();
+  }
 
   function sampleEnvelope(seriesList, count, w, val, ypx) {
     return seriesList.map(({ v, col, glow, lw }) => {
@@ -278,6 +355,7 @@ globalThis.RotorPlot = (function () {
     });
     clearProbe(canvas);
     bindProbe(canvas);
+    startSweep(canvas);
   }
   // Probe values are original samples/bins, never the pixel-envelope approximation.
   function clearProbe(canvas) {
@@ -441,5 +519,5 @@ globalThis.RotorPlot = (function () {
       showProbe(canvas, i, true);
     });
   }
-  return { draw, clearProbe };
+  return { draw, clearProbe, setSweep };
 })();
